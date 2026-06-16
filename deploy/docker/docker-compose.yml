@@ -1,0 +1,59 @@
+# TeleChat-Lab Docker 部署
+#
+# 使用方式:
+#   docker-compose up -d
+#
+# 服务端口:
+#   - 8080: API 服务
+#   - 11434: Ollama (仅本地)
+
+version: "3.8"
+
+services:
+  api:
+    build:
+      context: ../server
+      dockerfile: ../deploy/docker/Dockerfile
+    container_name: telechat-api
+    ports:
+      - "8080:8080"
+    environment:
+      - TELECHAT_PROVIDER=ollama
+      - TELECHAT_MODEL=telechat2
+      - TELECHAT_BASE_URL=http://ollama:11434/v1
+      - TELECHAT_HOST=0.0.0.0
+      - TELECHAT_PORT=8080
+    depends_on:
+      - ollama
+    restart: unless-stopped
+    networks:
+      - telechat-net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: telechat-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+      - OLLAMA_HOST=0.0.0.0
+    restart: unless-stopped
+    networks:
+      - telechat-net
+    # 如需 GPU 加速，取消下面注释:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  ollama_data:
+
+networks:
+  telechat-net:
+    driver: bridge
