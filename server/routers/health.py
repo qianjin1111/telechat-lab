@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from ..core import get_config
+from server.core import get_config
 
 router = APIRouter(tags=["health"])
 
